@@ -1,0 +1,61 @@
+Loschen_AddEffect("Kaleido"); // before init
+Loschen_Init(device, context);
+Loschen_AddEffect("Kaleido");
+#include "loschen_az.h"
+
+HWND hwnd;
+ID3D11Device* device;
+ID3D11DeviceContext* context;
+
+int WINAPI WinMain(...) {
+
+    CreateMainWindow(hwnd);
+    InitD3D11(hwnd, &device, &context);
+
+    // REQUIRED
+    if (!Loschen_Init(device, context)) {
+        MessageBox(hwnd, L"Loschen init failed", L"Error", MB_OK);
+        return -1;
+    }
+
+    Loschen_SetResolution(1920, 1080);
+    Loschen_SetPixelFormat(LOSCHEN_RGBA8);
+
+    // Effects
+    Loschen_AddEffect(LOSCHEN_KALEIDO);
+    Loschen_AddEffect(LOSCHEN_WAVE);
+    Loschen_AddEffect(LOSCHEN_HUE_SAT);
+    Loschen_AddEffect(LOSCHEN_MIRROR);
+    Loschen_AddEffect(LOSCHEN_RAINBOW_TRAILS);
+    Loschen_AddEffect(LOSCHEN_COLOR_CURVES);
+
+    MainLoop();
+}
+Loschen_SetParam("kaleido.sides", 6);
+Loschen_SetParam("kaleido.angle", 0.0f);
+Loschen_SetParam("kaleido.centerX", 0.5f);
+Loschen_SetParam("kaleido.centerY", 0.5f);
+Loschen_SetParam("wave.amplitude", 0.03f);
+Loschen_SetParam("wave.frequency", 12.0f);
+Loschen_SetParam("wave.speed", 1.0f);
+Loschen_SetParam("hue", 0.0f);        // -1.0 → 1.0
+Loschen_SetParam("saturation", 1.2f); // 0.0 → 2.0
+
+Loschen_SetParam("mirror.mode", 2); // 0=off,1=X,2=Y,3=XY
+Loschen_SetParam("trail.length", 0.85f);
+Loschen_SetParam("trail.decay", 0.92f);
+Loschen_SetParam("trail.rgbShift", 0.01f);
+Loschen_Curve("r", {0.0,0.0, 0.5,0.6, 1.0,1.0});
+Loschen_Curve("g", {0.0,0.0, 0.5,0.5, 1.0,1.0});
+Loschen_Curve("b", {0.0,0.0, 0.5,0.4, 1.0,1.0});
+
+while (running) {
+    BeginFrame();
+
+    Loschen_BindInputTexture(videoFrame);
+    Loschen_Render();
+
+    Present();
+}
+
+
